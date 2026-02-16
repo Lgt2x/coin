@@ -494,6 +494,8 @@ SoSeparator::doAction(SoAction * action)
 void
 SoSeparator::getBoundingBox(SoGetBoundingBoxAction * action)
 {
+  ZoneScopedN("SoSeparator::getBoundingBox");
+
   SoState * state = action->getState();
 
   SbXfBox3f childrenbbox;
@@ -505,6 +507,7 @@ SoSeparator::getBoundingBox(SoGetBoundingBoxAction * action)
   // "behavior" in the children subgraphs if the value is set to
   // AUTO. 19990513 mortene.
   SbBool iscaching = this->boundingBoxCaching.getValue() != OFF;
+  ZoneValue(this->boundingBoxCaching.getValue());
 
   switch (action->getCurPathCode()) {
   case SoAction::IN_PATH:
@@ -525,6 +528,9 @@ SoSeparator::getBoundingBox(SoGetBoundingBoxAction * action)
   }
 
   SbBool validcache = iscaching && PRIVATE(this)->bboxcache && PRIVATE(this)->bboxcache->isValid(state);
+  // SbBool validcache = iscaching && PRIVATE(this)->bboxcache;
+
+  ZoneNameF("%s (%s) | Caching: %d | Valid: %d", this->getName().getString(), this->getTypeId().getName().getString(), iscaching, validcache);
 
   if (iscaching && validcache) {
     SoCacheElement::addCacheDependency(state, PRIVATE(this)->bboxcache);
@@ -652,6 +658,10 @@ SoSeparator::GLRender(SoGLRenderAction * action)
 void
 SoSeparator::GLRenderBelowPath(SoGLRenderAction * action)
 {
+    ZoneScoped;
+    auto node = action->getCurPath()->getTail();
+    ZoneName(node->getTypeId().getName().getString(), strlen(node->getTypeId().getName().getString()));
+
   SoState * state = action->getState();
   state->push();
   SbBool didcull = FALSE;
@@ -948,6 +958,7 @@ SoSeparator::getPrimitiveCount(SoGetPrimitiveCountAction * action)
 void
 SoSeparator::notify(SoNotList * nl)
 {
+  ZoneScoped;
   inherited::notify(nl);
 
   // lock before using the cache pointers so that we know the pointers
